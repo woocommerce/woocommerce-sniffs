@@ -27,7 +27,8 @@ $config->cache = false;
 
 // Re-register installed_paths after ConfigDouble wiped it.
 $srcDir = dirname( __DIR__ ) . $ds . 'src';
-PHP_CodeSniffer\Config::setConfigData( 'installed_paths', $srcDir, true );
+$wpcsDir = dirname( __DIR__ ) . '/vendor/wp-coding-standards/wpcs';
+PHP_CodeSniffer\Config::setConfigData( 'installed_paths', $srcDir . ',' . $wpcsDir, true );
 
 $GLOBALS['PHP_CODESNIFFER_CONFIG'] = $config;
 
@@ -55,7 +56,9 @@ foreach ( $di as $file ) {
 		continue;
 	}
 
-	$className = PHP_CodeSniffer\Autoload::loadFile( $file->getPathname() );
+	// Let PHPUnit load each test file during discovery.
+	$relativePath = substr( $file->getPathname(), strlen( $testsDir ), -4 );
+	$className    = 'WooCommerce\\Tests\\' . str_replace( $ds, '\\', $relativePath );
 	$GLOBALS['PHP_CODESNIFFER_STANDARD_DIRS'][ $className ] = $standardDir;
 	$GLOBALS['PHP_CODESNIFFER_TEST_DIRS'][ $className ]      = $testsDir;
 }
